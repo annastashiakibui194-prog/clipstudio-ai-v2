@@ -1,0 +1,297 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClipStudio AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #0b0b14;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #25253a;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: bold;
+  color: #a78bfa;
+}
+
+header span {
+  color: white;
+}
+
+.hero {
+  text-align: center;
+  padding: 55px 20px 35px;
+}
+
+.hero h1 {
+  font-size: 36px;
+  margin-bottom: 15px;
+}
+
+.hero h1 span {
+  color: #a78bfa;
+}
+
+.hero p {
+  color: #aaa;
+  line-height: 1.6;
+}
+
+.workspace {
+  max-width: 850px;
+  margin: 20px auto;
+  padding: 20px;
+}
+
+.panel {
+  background: #151525;
+  border: 1px solid #292943;
+  border-radius: 15px;
+  padding: 22px;
+  margin-bottom: 20px;
+}
+
+.panel h2 {
+  font-size: 19px;
+  margin-bottom: 15px;
+}
+
+.upload {
+  border: 2px dashed #6250a5;
+  border-radius: 12px;
+  padding: 35px 15px;
+  text-align: center;
+  background: #19182b;
+}
+
+.upload p {
+  color: #aaa;
+  margin: 12px 0;
+}
+
+button, .upload label {
+  background: #7956e8;
+  color: white;
+  border: none;
+  padding: 13px 20px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  display: inline-block;
+}
+
+button:hover, .upload label:hover {
+  background: #9476f5;
+}
+
+input[type="file"] {
+  display: none;
+}
+
+video {
+  width: 100%;
+  max-height: 350px;
+  margin-top: 18px;
+  background: black;
+  border-radius: 10px;
+}
+
+.formats {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.format {
+  flex: 1;
+  min-width: 120px;
+  background: #25243b;
+  border: 1px solid #393654;
+}
+
+.format.active {
+  background: #7956e8;
+  border: 1px solid #a78bfa;
+}
+
+textarea {
+  width: 100%;
+  min-height: 90px;
+  padding: 14px;
+  background: #0d0d19;
+  color: white;
+  border: 1px solid #393654;
+  border-radius: 8px;
+  resize: vertical;
+}
+
+.full {
+  width: 100%;
+  margin-top: 15px;
+}
+
+#status {
+  color: #b9a6ff;
+  margin-top: 15px;
+  line-height: 1.5;
+}
+
+footer {
+  text-align: center;
+  color: #777;
+  padding: 30px 15px;
+  border-top: 1px solid #25253a;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">ClipStudio <span>AI</span></div>
+  <div>Video Editor</div>
+</header>
+
+<section class="hero">
+  <h1>Create Videos <span>Smarter.</span></h1>
+  <p>
+    Your creative space for YouTube Shorts,
+    TikTok, Reels and long-form videos.
+  </p>
+</section>
+
+<main class="workspace">
+
+  <section class="panel">
+    <h2>1. Upload your video</h2>
+
+    <div class="upload">
+      <h3>Choose a video to edit</h3>
+      <p>Upload a video saved on your device.</p>
+
+      <label for="videoFile">Choose Video</label>
+      <input type="file" id="videoFile" accept="video/*">
+    </div>
+
+    <video id="preview" controls hidden></video>
+    <p id="fileName"></p>
+  </section>
+
+  <section class="panel">
+    <h2>2. Choose your video format</h2>
+
+    <div class="formats">
+      <button class="format active" onclick="setFormat(this,'9:16')">
+        Shorts / Reels
+      </button>
+
+      <button class="format" onclick="setFormat(this,'16:9')">
+        YouTube
+      </button>
+    </div>
+
+    <p id="formatText" style="margin-top:15px;color:#aaa">
+      Selected format: 9:16
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>3. Add your captions</h2>
+
+    <textarea id="captions"
+      placeholder="Type your video captions here..."></textarea>
+  </section>
+
+  <section class="panel">
+    <h2>4. AI editing assistant</h2>
+
+    <p style="color:#aaa;line-height:1.6">
+      Get creative ideas for your next video.
+    </p>
+
+    <button class="full" onclick="suggestIdeas()">
+      Generate Video Ideas
+    </button>
+
+    <p id="status"></p>
+  </section>
+
+</main>
+
+<footer>
+  © 2026 ClipStudio AI. Create something amazing.
+</footer>
+
+<script>
+let selectedFormat = "9:16";
+
+const videoFile = document.getElementById("videoFile");
+const preview = document.getElementById("preview");
+
+videoFile.addEventListener("change", function() {
+  const file = this.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("video/")) {
+    alert("Please select a video file.");
+    return;
+  }
+
+  preview.src = URL.createObjectURL(file);
+  preview.hidden = false;
+
+  document.getElementById("fileName").textContent =
+    "Selected: " + file.name;
+});
+
+function setFormat(button, format) {
+  selectedFormat = format;
+
+  document.querySelectorAll(".format").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  button.classList.add("active");
+
+  document.getElementById("formatText").textContent =
+    "Selected format: " + format;
+}
+
+function suggestIdeas() {
+  const ideas = [
+    "Start with an interesting question to hook viewers.",
+    "Use clear captions to make your video easier to follow.",
+    "Remove unnecessary pauses to improve the flow.",
+    "Use a strong opening and a memorable ending.",
+    "Choose a title that makes viewers curious."
+  ];
+
+  const idea = ideas[Math.floor(Math.random() * ideas.length)];
+
+  document.getElementById("status").textContent =
+    "Editing suggestion: " + idea;
+}
+</script>
+
+</body>
+</html>
